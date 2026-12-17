@@ -1,5 +1,11 @@
 const weaponSlot=31
-// 0–26 backpack, 27–30 crafting, 31 sword, 32 ranged.
+// 0–26 backpack, 27–30 crafting, 31 sword, 32 ranged, 33 tool.
+const toolSlot=33
+const toolsById=new Map([
+ ['木斧',{kind:'斧头',icon:loadTexture('tools/木斧')}],
+ ['木镐',{kind:'镐',icon:loadTexture('tools/木稿')}]
+])
+function activeTool(){return p.active===3?toolsById.get(p.bag[toolSlot]?.id):undefined}
 const swords=new Map([
  ['木剑',0,'#402323','#ad632e','#ffda8d','#de944c'],
  ['石剑',1,'#2c303c','#808592','#d6dae1','#9da2ac'],
@@ -11,7 +17,7 @@ const swords=new Map([
 ].map(([id,bonus,edge,blade,light,guard])=>[id,{bonus,edge,blade,light,guard,src:'texture/weapon/'+id+'.png'}]))
 
 function startingBag(testing){
- const bag=Array(33).fill(null)
+ const bag=Array(34).fill(null)
  bag[0]={id:'绿宝石'}
  bag[weaponSlot]={id:'木剑'}
  if(testing){
@@ -25,7 +31,7 @@ function equippedSword(){return swords.get(p.bag[weaponSlot].id)}
 function swordDamage(){return p.power+equippedSword().bonus}
 const rangedSlot=32
 const ranged=new Map([
- ['弓',{bonus:8,delay:.72,speed:365}],
+ ['弓',{bonus:6,delay:.72,speed:365}],
  ['弩',{bonus:14,delay:1.15,speed:460}]
 ])
 for(const [id,w] of ranged){
@@ -51,20 +57,25 @@ function spendArrow(){
 function selectWeapon(n){
  if(mode!=='play'||!p.bag[30+n]||p.active===n)return
  p.active=n
+ p.mining=null
  swing=null
  refreshWeapons()
 }
 function refreshWeapons(){
- switcher.hidden=mode!=='play'||!p.bag[rangedSlot]
+ switcher.hidden=mode!=='play'||(!p.bag[rangedSlot]&&!p.bag[toolSlot])
  if(switcher.hidden)return
  const count=ammo()
- const state=[p.active,p.bag[31].id,p.bag[32].id,count].join(':')
+ const state=[p.active,p.bag[31]?.id,p.bag[32]?.id,p.bag[33]?.id,count].join(':')
  if(switcher.dataset.state===state)return
  switcher.dataset.state=state
- for(let n=1;n<=2;n++){
-  const btn=switcher.children[n-1],id=p.bag[30+n].id
+ for(let n=1;n<=3;n++){
+  const btn=switcher.children[n-1],id=p.bag[30+n]?.id
+  btn.disabled=!id
   btn.setAttribute('aria-pressed',p.active===n)
-  btn.innerHTML='<img src="'+weapons.get(id).src+'" alt="">'+n+' '+id+(n===2?(count?' · '+count:' · 缺箭'):'')
+  const prefix=n===3?'':n+' '
+  if(!id){btn.textContent=prefix+'空';continue}
+  const src=toolsById.get(id)?.icon.src||weapons.get(id).src
+  btn.innerHTML='<img src="'+src+'" alt="">'+prefix+id+(n===2?(count?' · '+count:' · 缺箭'):'')
  }
 }
 function updateWeapons(dt){
@@ -73,29 +84,31 @@ function updateWeapons(dt){
  shotDelay-=dt
  kick=Math.max(0,kick-dt)
  if(p.active===1)updateSword(dt)
- else{
+ else if(p.active===2){
   const w=ranged.get(p.bag[rangedSlot].id)
   let target=null,nearest=Infinity
   for(const e of enemies){
    const d=dist(p,e)
-   if(d<nearest){nearest=d;target=e}
+   if(d<nearest&&!obstructed(p,e)){nearest=d;target=e}
   }
   if(target&&kick===0){
    aimAngle=Math.atan2(target.y-p.y,target.x-p.x)
    if(shotDelay<=0&&spendArrow()){
     arrows.push({x:p.x,y:p.y,a:aimAngle,speed:w.speed,damage:p.power+w.bonus,bounces:hasRelic('黏液块')?2:0})
     attackExtras(aimAngle,p.power+w.bonus,false)
-    shotDelay=w.delay;kick=.16
+    shotDelay=w.delay/(hasRelic('红石块')?1.25:1);kick=.16
    }
   }
  }
  arrows=arrows.filter(a=>{
   const steps=Math.ceil(dt*a.speed/6)
   for(let i=0;i<steps;i++){
+   const from={x:a.x,y:a.y}
    a.x+=Math.cos(a.a)*a.speed*dt/steps
    a.y+=Math.sin(a.a)*a.speed*dt/steps
+   if(obstructed(from,a))return false
    bounce(a)
-   const target=enemies.find(e=>e.hp>0&&dist(e,a)<(e.small?9:14))
+   const target=enemies.find(e=>e.hp>0&&dist(e,a)<(e.boss?32:e.small?9:14))
    if(target){hitMonster(target,a.damage);return false}
   }
   return a.x>=0&&a.x<=c.width&&a.y>=48&&a.y<=c.height
@@ -111,6 +124,11 @@ function drawWeapons(){
   g.restore()
  }
  if(p.active===1)return drawSword()
+ if(p.active===3){
+  const img=activeTool()?.icon
+  if(img?.naturalWidth&&!p.mining)g.drawImage(img,p.x+4,p.y-14,26,26)
+  return
+ }
  const id=p.bag[rangedSlot].id,w=ranged.get(id)
  if(!w.icon.naturalWidth)return
  g.save();g.translate(p.x,p.y);g.rotate(aimAngle)

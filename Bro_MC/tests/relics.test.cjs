@@ -5,9 +5,9 @@ const path=require('node:path')
 const vm=require('node:vm')
 test('starting bow, ammo, unique relics and combined combat',()=>{
  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})})
- const node={getContext:()=>ctx,addEventListener(){},dataset:{}}
+ const node={getContext:()=>ctx,addEventListener(){},dataset:{},children:[1,2,3].map(()=>({setAttribute(){}}))}
  const game=vm.createContext({assert,document:{createElement:()=>node,querySelector:()=>node},window:{},Image:class{decode(){return Promise.resolve()}}})
- for(const name of ['drops','weapons','core','cave','steve','mobs','mine','relics','effects','main']){
+ for(const name of ['drops','terrain','weapons','core','cave','steve','mobs','mine','merchant','boss','relics','effects','main']){
   const src=fs.readFileSync(path.join(__dirname,'../js',name+'.js'),'utf8')
   vm.runInContext(src.split("menu('loading'")[0],game)
  }
@@ -18,15 +18,16 @@ test('starting bow, ammo, unique relics and combined combat',()=>{
   Object.assign(p,chestSpot)
   for(let i=0;i<80;i++)tick(.02)
   assert.equal(ammo(),12)
-  assert.equal(p.bag[1].id,'弓')
+  assert.equal(p.bag[rangedSlot].id,'弓')
   assert.equal(loot.length,0)
-  room=rooms[1]
-  for(let i=0;i<10;i++){
+  room=rooms.find(r=>r.type==='combat')
+  for(let i=0;i<relicPool.length;i++){
    const id=chestReward()
    assert(relics[id]&&!p.relics.has(id))
    collect({id,x:100,y:100})
   }
-  assert.equal(p.relics.size,10)
+  assert.equal(p.relics.size,14)
+  assert.equal(chestReward(),null)
   spawnMob(410,183,0)
   enemies[0].hp=100
   attackExtras(0,2,true)

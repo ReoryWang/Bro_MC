@@ -10,7 +10,7 @@ test('secondary taps switch weapons while joystick remains captured',()=>{
  const c={getBoundingClientRect:()=>({left:0,top:0,width:768,height:432}),width:768,height:432,setPointerCapture:id=>captured.push(id)}
  let clicks=0
  const btn={closest:()=>btn,setPointerCapture:c.setPointerCapture,contains:el=>el===btn,click:()=>{clicks++;game.selectWeapon(2)}}
- const game=vm.createContext({c,mode:'play',p:{active:1,bag:{32:{}}},swing:null,refreshWeapons(){},
+ const game=vm.createContext({c,mode:'play',room:{type:'combat'},p:{active:1,bag:{32:{}}},swing:null,refreshWeapons(){},
   document:{addEventListener:listen,elementFromPoint:x=>x>600?btn:c},window:{addEventListener:listen}})
  const source=read('main')
  vm.runInContext('let stick;'+source.slice(source.indexOf('function point('),source.indexOf('c.onlostpointercapture')).concat(source.match(/c\.onlostpointercapture=.*/)[0]),game)

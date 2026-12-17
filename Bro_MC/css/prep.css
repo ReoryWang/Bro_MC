@@ -27,3 +27,4 @@
 #weapons img{display:block;margin:auto;width:3.29cqw;image-rendering:pixelated}
 #weapons button[aria-pressed=true]{border-color:#ffd46d;color:#ffd46d;background:#473321ed}
 .cell.equipped.secondary{left:14.2045%;box-shadow:inset 0 0 0 0.31cqw #70dcff}
+.cell.equipped.tool{left:24.4318%;box-shadow:inset 0 0 0 0.31cqw #81edb4}

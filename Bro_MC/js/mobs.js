@@ -41,19 +41,25 @@ function spawnMob(x,y,type){
  enemies.push(mob)
 }
 function hurt(amount){
+ if(hit<=0&&p.guard){p.guard=false;hit=.8;flare(p,'盾牌',40);return}
  if(hit<=0){hit=.8;if(!p.testing)p.hp=Math.max(0,p.hp-amount);teleport()}
 }
 function updateMobs(dt){
  bursts=bursts.filter(b=>(b.life-=dt)>0)
  for(const e of enemies){
+  if(e.hp<=0)continue
+  if(e.boss){updateGuardian(e,dt);continue}
+  lavaTick(e,dt)
+  if(e.hp<=0)continue
   const target=p.decoy||p
   const d=dist(e,target)||.01
   if(e.freeze>0)continue
   e.age+=dt
   e.strike=Math.max(0,e.strike-dt)
-  let step=dt*e.speed/d*(e.slow>0?.65:1)
+  const goal=pursue(e,target)
+  let step=dt*e.speed/(dist(e,goal)||.01)*(e.slow>0?.65:1)*webSpeed(e)
   if(e.type===1||e.type===4){
-   if(d<164){
+   if(d<164&&!obstructed(e,target)){
     step=0
     e.cool-=dt
     if(e.cool<=.55&&!e.aim)e.aim={x:target.x,y:target.y}
@@ -88,11 +94,13 @@ function updateMobs(dt){
   step=Math.min(1,step)
   e.moving=step>0&&d>3
   if(e.moving)e.walk+=dt*e.speed*.23
-  e.x+=(target.x-e.x)*step;e.y+=(target.y-e.y)*step
+  slideTo(e,e.x+(goal.x-e.x)*step,e.y+(goal.y-e.y)*step)
  }
  enemies=enemies.filter(e=>e.hp>0)
  bolts=bolts.filter(b=>{
+  const from={x:b.x,y:b.y}
   b.x+=b.dx*138*dt;b.y+=b.dy*138*dt
+  if(obstructed(from,b))return false
   if(dist(b,p)<(b.flame?17:13)){hurt(b.flame?2:1);return false}
   return b.x>0&&b.x<c.width&&b.y>48&&b.y<c.height
  })
@@ -111,6 +119,7 @@ function drawMobs(now){
   }
  }
  for(const e of enemies){
+  if(e.boss){drawGuardian(e);continue}
   const stride=e.moving?Math.sin(e.walk):0
   const bob=e.type===4?Math.sin(e.age*4)*3:-Math.abs(stride)*2
   const draw=e.aim?Math.max(.01,1-e.cool/.55):0
@@ -170,6 +179,10 @@ function drawMobs(now){
   }
  }
  for(const b of bolts){
+  if(b.shard){
+   rect(b.x-5,b.y-5,10,10,'#381e2b');rect(b.x-4,b.y-4,8,8,b.red?'#fa383c':'#ac8d76')
+   rect(b.x-3,b.y-3,5,3,'#ffe1a6');continue
+  }
   if(b.flame){
    glow(b.x,b.y,17,'#ff5a00da');rect(b.x-5,b.y-5,10,10,'#ff6700');rect(b.x-3,b.y-3,6,6,'#fff279');continue
   }
@@ -185,8 +198,13 @@ let swing=null,fallen=[]
 function hitMonster(e,damage,touched,direct=true){
   if(e.hp<=0)return
   if(direct&&p.relics)onRelicHit(e,damage)
+  if(e.boss)damage*=(1+.15*e.broken)*(['stun','weak'].includes(e.action)?1.5:1)
   e.hp-=damage
   e.flash=.15
+  if(e.boss){
+   if(e.hp<=0){kills++;bolts=[];flare(e,'红石块',96)}
+   return
+  }
   if(e.hp<=0){
    fallen.push({...e,age:0})
    if(e.type===3&&!e.small){
@@ -211,12 +229,12 @@ function updateSword(dt){
   let target=null,best=reach
   for(const e of enemies){
    const d=dist(e,p)
-   if(d<=best){target=e;best=d}
+   if(d-(e.boss?24:0)<=best&&!obstructed(p,e)){target=e;best=d}
   }
   if(target){
    swing={angle:Math.atan2(target.y-p.y,target.x-p.x),age:0,touched:new Set()}
    if(p.relics)attackExtras(swing.angle,swordDamage(),true)
-   fire=p.rate
+   fire=p.rate/(p.relics?.has('红石块')?1.25:1)
   }
  }
  if(!swing)return
@@ -224,12 +242,16 @@ function updateSword(dt){
  s.age+=dt
  const arc=Math.min(1,s.age/.17)*2.6-1.3
  for(const e of enemies){
-  if(s.touched.has(e)||dist(e,p)>reach)continue
+  if(s.touched.has(e)||dist(e,p)>reach+(e.boss?24:0)||obstructed(p,e))continue
   const a=Math.atan2(e.y-p.y,e.x-p.x)-s.angle
   const offset=Math.atan2(Math.sin(a),Math.cos(a))
   if(offset< -1.3||offset>arc+.1)continue
   s.touched.add(e)
   hitMonster(e,swordDamage(),s.touched)
+  if(p.relics?.has('重锤')){
+   flare(e,'重锤',48)
+   for(const other of [...enemies])if(other!==e&&dist(e,other)<48)hitMonster(other,swordDamage()*.5,s.touched,false)
+  }
  }
  enemies=enemies.filter(e=>e.hp>0)
  if(s.age>=.22)swing=null

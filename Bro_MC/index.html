@@ -10,8 +10,11 @@
   <link rel="stylesheet" href="css/landscape.css">
 </head>
 <body>
-  <main><canvas width="768" height="432"></canvas><button hidden id="pause">Ⅱ</button><button hidden id="backpack" onclick="prepare()">背包</button><button hidden id="settle">本层结算</button><div id="weapons" hidden><button onclick="selectWeapon(1)"></button><button onclick="selectWeapon(2)"></button></div><section></section></main>
+  <main><canvas width="768" height="432"></canvas>
+  <button hidden id="harvest" onclick="harvest()"></button>
+  <button hidden id="pause">Ⅱ</button><button hidden id="backpack" onclick="prepare()">背包</button><button hidden id="settle">本层结算</button><div id="weapons" hidden><button onclick="selectWeapon(1)"></button><button onclick="selectWeapon(2)"></button><button onclick="selectWeapon(3)"></button></div><section></section></main>
   <script src="js/drops.js"></script>
+  <script src="js/terrain.js"></script>
   <script src="js/save.js"></script>
   <script src="js/shelter.js"></script>
   <script src="js/weapons.js"></script>
@@ -21,6 +24,8 @@
   <script src="js/steve.js"></script>
   <script src="js/mobs.js"></script>
   <script src="js/mine.js"></script>
+  <script src="js/merchant.js"></script>
+  <script src="js/boss.js"></script>
   <script src="js/relics.js"></script>
   <script src="js/effects.js"></script>
   <script src="js/main.js"></script>

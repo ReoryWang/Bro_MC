@@ -97,8 +97,13 @@ function placeInCave(actor,x,y){
  const horizontal=nearLeft?x-left:right-x
  const vertical=nearTop?y-top:bottom-y
  const correction=Math.max(0,60-horizontal-vertical)/2
- actor.x=x+(nearLeft?correction:-correction)
- actor.y=y+(nearTop?correction:-correction)
+ x+=nearLeft?correction:-correction
+ y+=nearTop?correction:-correction
+ if(blocked(actor)){
+  const t=terrain().blocks.find(b=>insideTile(actor,b,28))
+  actor.x=t.x+(actor.x<t.x?-28:28)
+ }
+ slideTo(actor,x,y)
 }
 function moveMiner(dx,dy){
  placeInCave(p,p.x+dx,p.y+dy)
@@ -146,7 +151,7 @@ const caveScene={
   rect(-34,-18,68,10,'#5e321e')
   rect(-33,-18,66,3,'#d39b59')
   for(const a of [-28,24])rect(a,-16,4,5,'#30222a')
-  const tint=!open?'#fa4935':next.exit?'#ffc238':next.visited?'#95b4d5':'#4feccc'
+  const tint=!open?'#fa4935':roomColors[next.type]||(next.visited?'#95b4d5':'#4feccc')
   glow(0,-10,23+2*Math.sin(now/230),tint+'99')
   rect(-7,-18,14,13,'#221921')
   rect(-4,-16,8,9,tint)

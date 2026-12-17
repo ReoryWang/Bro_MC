@@ -1,5 +1,6 @@
 // Visual-only clocks and deterministic particles never consume the dungeon RNG.
 const hues={
+ 红石块:'#ff4d47',重锤:'#9ec6ff',发射器:'#e3c7a0',盾牌:'#ffd589',
  火焰附加:'#ff7026',霜冻附加:'#67dcff',毒性附加:'#bbff42',散射:'#ffcf54',
  黏液块:'#71ff87',苦力怕之怒:'#ff923c',传送图腾:'#45ffe3',
  深渊意识徽章:'#9884ff',玻璃:'#b4faff',凋灵骷髅头颅:'#db85ff'

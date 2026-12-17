@@ -15,7 +15,7 @@ function arena(){
   enemies:[],wave:5,fire:0,kills:0,dropMaterials(){},swordDamage:()=>2,
   dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
  })
- for(const name of ['core','cave','mobs']){
+ for(const name of ['core','terrain','cave','mobs']){
   const source=fs.readFileSync(path.join(__dirname,'../js',name+'.js'),'utf8')
   vm.runInContext(source,game)
  }

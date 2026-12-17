@@ -32,8 +32,13 @@ function gem(x,y){
 function label(str,x,y,size=15,color='#fff6da'){g.font='bold '+size+'px system-ui';g.fillStyle=color;g.fillText(str,x,y)}
 let mode,p,enemies,loot,wave,fire,hit,kills,stick,keys={},last=0
 const settleBtn=document.querySelector('#settle')
+const harvestBtn=document.querySelector('#harvest')
+let syncBag=null
+function liveBag(){return mode==='prep'&&!p.testing}
 settleBtn.onclick=()=>{if(mode==='play'&&p.testing)completeWave()}
 function menu(state,html){
+ syncBag=null
+ harvestBtn.hidden=true
  const exploring=state==='play'&&!p.testing
  document.querySelector('#backpack').hidden=!exploring
  pauseBtn.className=exploring?'exploring':''
@@ -54,7 +59,10 @@ function home(){
  <small>第 01 层　·　矿洞　 /　 随机探索</small></footer>`)
 }
 function guide(){
- menu('guide','<h2>玩法说明</h2><article>拖动屏幕移动，角色会自动挥剑横扫近处怪物。电脑可用 WASD 或方向键。装备弓弩后按 1 / 2 或点右下角切换，每发消耗 1 根背包中的箭。<br><br>初始宝箱提供弓和 12 支箭，清怪后点「背包」换装。其他宝箱提供本局自动生效的道具，点击背包中的图标查看效果。<br><br>沿铁轨穿过木门进入相邻房间，消灭全部怪物后开门并回复 2 点生命。小地图青色为当前位置，金色为出口房。清怪后靠近中央井口的梯子下井，当前版本在此结算。<br><br>正式对局结束时，剩余绿宝石存入庇护所余额。</article><button onclick="home()">返回大厅</button>')
+ menu('guide',`<h2>玩法说明</h2><article>拖动屏幕或用 WASD、方向键移动，角色自动攻击。初始宝箱提供弓和 12 支箭。在背包换装后按 1 / 2 或点右下角切换武器。<br><br>沿铁轨穿门探索。普通房清场有 ${potionChance}% 概率掉落再生药水。紫色挑战房连战四波后必出药水和宝箱。药水回复 ${potionHeal} 点生命，满血可留在原地。<br><br>青色是当前位置，金色是宝物房，绿色是商店。守卫会二连冲，半血后三连冲。只有最后一冲撞碎方块才会眩晕，趁机用镐破甲。击败后开箱下井。</article>
+ <p>空栏自动装备先拾取的武器或工具，后续同类装备放入背包。按 3 选工具，按 E 采集。<br>出生宝箱另有木斧和木镐。木斧砍原木，木镐挖石头和沙砾。蛛网减速，岩浆灼伤。</p>
+ <form onsubmit="event.preventDefault();start(false,this.elements.mapSeed.valueAsNumber)"><input name="mapSeed" type="number" required min="1" max="2147483646" placeholder="输入地图种子"><button>按种子开局</button></form>
+ <button onclick="home()">返回大厅</button>`)
 }
 function choose(i){
  preview=i
@@ -78,8 +86,8 @@ function refillTestMobs(dt){
   respawnTimers[type]=1.5
  })
 }
-function start(testing=false){
- caveSeed=1+Math.floor(Math.random()*2147483645);if(testing)generateCave();const hero=roster[selected]
+function start(testing=false,mapSeed){
+ caveSeed=mapSeed??(1+Math.floor(Math.random()*2147483645));if(testing)generateCave();const hero=roster[selected]
  p={...hero,relics:new Set(),reserved:new Set(),clock:0,skullKills:0,fx:[],skullFire:0,shots:[],arcs:[],echoes:[],testing,active:1,bag:startingBag(testing),x:384,y:258,max:hero.hp,cash:0}
  wave=kills=0;resetArena()
  if(!testing)buildMine()
@@ -154,15 +162,29 @@ function drawLobby(now,bob,base){
  sprite(roster[preview].art,384,164+bob,5)
 }
 function resetArena(){arrows=[];kick=shotDelay=0;wave++;fire=hit=0;bolts=[];bursts=[];enemies=[];swing=null;fallen=[];loot=[];p.walk=p.stride=p.death=0;p.x=384;p.y=258;menu('play','')}
-function suspend(){if(mode==='play')menu('paused','<h2>已暂停</h2><button onclick="resume()">继续探矿</button><button onclick="home()">结束本局并返回大厅</button>')}
+function suspend(){if(mode==='play'||liveBag())menu('paused','<h2>已暂停</h2>'+(p.testing?'':'<p>地图种子　'+p.floorSeed+'</p>')+'<button onclick="resume()">继续探矿</button><button onclick="home()">结束本局并返回大厅</button>')}
 function resume(){menu('play','')}
 pauseBtn.onclick=suspend
 document.onvisibilitychange=()=>{if(document.hidden)suspend()}
 window.onblur=suspend
-window.onkeydown=e=>{if(e.key==="1"||e.key==="2")selectWeapon(Number(e.key));keys[e.key.toLowerCase()]=1;if(e.key==='Escape')mode==='paused'?resume():suspend()}
+window.onkeydown=e=>{
+ if(['1','2','3'].includes(e.key))selectWeapon(Number(e.key))
+ keys[e.key.toLowerCase()]=1
+ if(e.key==='Escape'&&!e.repeat)mode==='paused'||mode==='merchant'||liveBag()?resume():suspend()
+ if(e.code==='KeyE'&&!e.repeat){
+  if(!p?.testing&&room?.type==='shop')openMerchant()
+  else harvest()
+ }
+}
 window.onkeyup=e=>delete keys[e.key.toLowerCase()]
 function point(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
-c.onpointerdown=e=>{if(mode==='play'&&!stick){let [x,y]=point(e);stick={x,y,id:e.pointerId,dx:0,dy:0};c.setPointerCapture(e.pointerId)}}
+c.onpointerdown=e=>{
+ if(mode!=='play'||stick)return
+ const [x,y]=point(e)
+ if(!p.testing&&room.type==='shop'&&dist(p,merchantSpot)<=88&&dist({x,y},merchantSpot)<65)return openMerchant()
+ stick={x,y,id:e.pointerId,dx:0,dy:0}
+ c.setPointerCapture(e.pointerId)
+}
 c.onpointermove=e=>{if(stick?.id===e.pointerId){let [x,y]=point(e),dx=x-stick.x,dy=y-stick.y,d=Math.max(32,Math.hypot(dx,dy));stick.dx=dx/d;stick.dy=dy/d}}
 c.onlostpointercapture=c.onpointercancel=c.onpointerup=e=>{if(stick?.id===e.pointerId)stick=null}
 const goods=[['钻石镐','伤害 +1',6,()=>p.power++],['红石','挥剑间隔 −20%',5,()=>p.rate*=.8],['金苹果','生命上限 +4，回满',5,()=>p.hp=p.max+=4],['附魔书','剑距 +8',10,()=>p.count++],['皮靴','移速 +20',3,()=>p.speed+=20]]
@@ -187,7 +209,6 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 function completeWave(){
  for(const l of loot)if(!collect(l))p.full=true
  loot=[];p.cash+=p.testing?10:3
- p.hp=Math.min(p.max,p.hp+2)
  offered=[0,1,2,3,4].filter(i=>i!==wave%5)
  shop()
 }
@@ -205,7 +226,10 @@ function tick(dt){
 
  let dx=stick?.dx??(+!!(keys.d||keys.arrowright)-!!(keys.a||keys.arrowleft)),dy=stick?.dy??(+!!(keys.s||keys.arrowdown)-!!(keys.w||keys.arrowup)),speed=p.speed*dt/Math.max(1,Math.hypot(dx,dy))
  const oldX=p.x,oldY=p.y
+ speed*=webSpeed(p)
  moveMiner(dx*speed,dy*speed)
+ updateTerrain(dt)
+ if(!p.hp){beginDeath();return}
  const travel=Math.hypot(p.x-oldX,p.y-oldY)
  p.walk+=travel*.15
  p.stride=travel>.01?Math.sin(p.walk):0
@@ -217,6 +241,8 @@ function tick(dt){
  if(!p.testing)explore(dt)
 }
 function beginDeath(){
+ if(liveBag()){syncBag=null;panel.hidden=true;panel.innerHTML=''}
+ harvestBtn.hidden=true
  document.querySelector('#backpack').hidden=true
  mode='dying';switcher.hidden=true;pauseBtn.hidden=true;stick=null;keys={};swing=null
  p.death=0;p.stride=0
@@ -268,19 +294,19 @@ function drawHero(){
  }
 }
 function frame(now){
- if(mode==="prep")drawPortrait(now)
  let dt=Math.min(.04,(now-last)/1000);last=now
- if(mode==='play')tick(dt)
+ if(mode==='play'||liveBag())tick(dt)
  else if(mode==='dying'){
   p.death+=dt;hit-=dt
   if(p.death>=1.1)finish(false)
  }
 
+ if(mode==='prep'){syncBag?.();drawPortrait(now)}
  let bob=Math.round(3*Math.sin(now/280))
  if(['shelter','facility','saves'].includes(mode))drawLobby(now,bob,true)
  else if(mode==='home'||mode==='choose'||mode==='guide'){drawLobby(now,bob,false)
  }else{
- drawCave(now);if(!p.testing)drawMine(caveScene,now);for(const l of loot)if(!weaponImages.has(l.id))drawLoot(l);drawRelicGround();drawMobs(now)
+ drawCave(now);if(!p.testing){drawMine(caveScene,now);drawTerrain(now)}for(const l of loot)if(!weaponImages.has(l.id))drawLoot(l);drawRelicGround();drawMobs(now)
  drawFallen()
  drawRelics()
  drawHero()
@@ -292,7 +318,7 @@ function frame(now){
   rect(16+12*i,29,10,7,'#492c39')
   rect(16+12*i,29,10*Math.max(0,Math.min(1,p.hp*10/p.max-i)),7,'#ff6964')
  }
- label(p.testing?'测试关卡':'01  矿洞',155,30,16,'#8ff3dc')
+ label(p.testing?'测试关卡':roomNames[room.type],155,30,16,'#8ff3dc')
  if(p.testing){label('击败 '+kills,270,30,16)}
  else{mineHud();drawMineEffects()}
  if(stick)for(let [x,y,r] of [[stick.x,stick.y,39],[stick.x+stick.dx*32,stick.y+stick.dy*32,16]]){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#ffffff55';g.fill()}

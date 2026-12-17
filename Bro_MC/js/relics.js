@@ -1,6 +1,6 @@
 const relics={
  火焰附加:'点燃目标，每秒造成 1 点伤害，持续 3 秒',
- 霜冻附加:'减速 35% 持续 2 秒，连续三击冻结 1.5 秒',
+ 霜冻附加:'减速 35% 持续 2 秒，连续四击冻结 0.5 秒',
  毒性附加:'每秒造成 1 点毒伤，持续 4 秒，最多 5 层',
  散射:'额外发出两道攻击，各造成 70% 伤害',
  黏液块:'箭矢反弹两次，挥剑发射弹跳黏液球',
@@ -8,11 +8,20 @@ const relics={
  传送图腾:'受伤传送并留下 3 秒诱饵，冷却 8 秒',
  深渊意识徽章:'0.35 秒后重复攻击，造成 60% 伤害',
  玻璃:'命中迸出四枚碎片，各造成 30% 伤害，冷却 0.8 秒',
- 凋灵骷髅头颅:'获得后每击杀 5 只召唤一颗环绕头颅，最多 3 颗'
+ 凋灵骷髅头颅:'获得后每击杀 5 只召唤一颗环绕头颅，最多 3 颗',
+ 红石块:'近战和远程攻击速度提高 25%',
+ 重锤:'近战命中时震击目标周围的其他敌人，造成 50% 伤害',
+ 发射器:'每第 5 次攻击向八个方向发射碎石',
+ 盾牌:'进入未清理的战斗房时抵挡第一次伤害'
 }
-const books=new Set(Object.keys(relics).slice(0,4))
+const relicPool=Object.keys(relics)
+const books=new Set(['火焰附加','霜冻附加','毒性附加','散射'])
 const hasRelic=id=>p.relics?.has(id)
 function relicIcon(id){
+ if(['红石块','重锤','发射器','盾牌'].includes(id)){
+  weaponImages.set(id,guardianIcon(id))
+  return
+ }
  const icon=new Image()
  if(id==='传送图腾')icon.onerror=()=>{icon.onerror=null;icon.src='texture/relics/totem.svg'}
  icon.src='texture/relics/'+(books.has(id)?'附魔书.webp':(id==='深渊意识徽章'?'深渊意志徽章':id)+'.png')
@@ -20,7 +29,8 @@ function relicIcon(id){
 }
 function chestReward(){
  if(!room.depth)return '弓'
- const pool=Object.keys(relics).filter(id=>!p.reserved.has(id))
+ const pool=relicPool.filter(id=>!p.reserved.has(id)&&!hasRelic(id))
+ if(!pool.length)return null
  const id=pool[rand(pool.length)]
  p.reserved.add(id)
  return id
@@ -33,6 +43,7 @@ function teleport(){
  if(!hasRelic('传送图腾')||p.warp>0||!p.hp)return
  let best=0,spot
  for(const x of [108,246,384,522,660])for(const y of [140,240,340]){
+  if(blocked({x,y})||surface({x,y}))continue
   const score=Math.min(...[p,...enemies,...bolts].map(o=>dist(o,{x,y})))
   if(score>best){best=score;spot={x,y}}
  }
@@ -44,6 +55,9 @@ function relicShot(o,a,damage,color,bounces=0){
  p.shots.push({x:o.x,y:o.y,a,damage,color,bounces,life:3})
 }
 function attackExtras(angle,damage,melee){
+ if(hasRelic('发射器')&&(p.volley=(p.volley||0)+1)%5===0){
+  for(let i=0;i<8;i++)relicShot(p,i*Math.PI/4,damage*.5,'#e3c7a0')
+ }
  const spread=hasRelic('散射'),echo=hasRelic('深渊意识徽章')
  for(const i of spread?[-1,0,1]:[0]){
   const a=angle+i*Math.PI*25/180,d=damage*(i ? .7 : 1)
@@ -59,7 +73,7 @@ function onRelicHit(e,damage){
  }
  if(hasRelic('霜冻附加')){
   e.cold=e.slow>0?e.cold+1:1;e.slow=2
-  if(e.cold===3){flare(e,"霜冻附加",32);e.freeze=1.5;e.cold=0}
+  if(e.cold===4){flare(e,"霜冻附加",32);e.freeze=.5;e.cold=0}
  }
  if(hasRelic('玻璃')&&!(p.glass>0)){
   flare(e,"玻璃",42)
@@ -74,7 +88,7 @@ function onRelicKill(e){
  if(hasRelic('凋灵骷髅头颅')&&++p.skullKills<=15&&p.skullKills%5===0)flare(p,'凋灵骷髅头颅',45)
  if(!hasRelic('苦力怕之怒'))return
  flare(e,'苦力怕之怒',52)
- const damage=p.active===1?swordDamage():p.power+ranged.get(p.bag[rangedSlot].id).bonus
+ const damage=p.active===2?p.power+ranged.get(p.bag[rangedSlot].id).bonus:swordDamage()
  for(const other of [...enemies])if(other.hp>0&&dist(e,other)<52)hitMonster(other,damage*1.2,null,false)
 }
 function bounce(a){
@@ -129,9 +143,11 @@ function updateRelics(dt){
  const shots=p.shots
  p.shots=[]
  for(const a of shots){
+  const from={x:a.x,y:a.y}
   a.x+=Math.cos(a.a)*245*dt;a.y+=Math.sin(a.a)*245*dt
+  if(obstructed(from,a))continue
   bounce(a)
-  const e=enemies.find(e=>e!==a.ignore&&e.hp>0&&dist(e,a)<15)
+  const e=enemies.find(e=>e!==a.ignore&&e.hp>0&&dist(e,a)<(e.boss?32:15))
   if(e)hitMonster(e,a.damage)
   else if((a.life-=dt)>0&&a.x>0&&a.x<768&&a.y>48&&a.y<432)p.shots.push(a)
  }

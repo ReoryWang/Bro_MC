@@ -1,0 +1,20 @@
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#09171b;color:#fff7d6;font:bold 16px system-ui;display:grid;place-items:center;height:100dvh;overflow:hidden}
+main{position:relative;width:min(100vw,177.77778dvh);aspect-ratio:16/9;container-type:inline-size}canvas,section{position:absolute;width:100%;height:100%;image-rendering:pixelated}section{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.88cqw;background:#081721d9;font-size:1.88cqw}section[hidden],button[hidden]{display:none}
+h1,h2,p{margin:0}.home header{width:95%;padding-top:19%}h1 img{width:100%;display:block;filter:drop-shadow(0 0.7cqw 0 #05061277)}h2{font-size:3.76cqw}small{color:#88fadb;letter-spacing:0.26cqw;font-size:1.41cqw}
+button{cursor:pointer;background:#ffd36a;color:#382524;border:0.47cqw solid #182128;box-shadow:inset 0 0.47cqw #fff2ad,inset 0 -0.66cqw #c58039,0 0.47cqw #101d22;width:76%;padding:1.88cqw;font:bold 2.35cqw system-ui}button:active{transform:translateY(3px)}button:disabled{filter:grayscale(1);opacity:.6}
+.home{justify-content:flex-start;padding-top:17%;padding-bottom:11%;background:linear-gradient(#091923db,transparent 45%,transparent 58%,#081923ef 90%)}.home p{margin-top:auto;text-shadow:0 2px #111}
+.item{background:#254450;color:white;box-shadow:inset 0 0.47cqw #39606a;font-size:1.88cqw;text-align:left}.item b{float:right;color:#ffda79}
+.home,.choose{padding:0;justify-content:space-between;text-align:center;background:linear-gradient(#070d1a88,transparent 32%,transparent 62%,#080e1a99)}
+header{padding-top:14%;display:grid;gap:0.47cqw}
+header small,footer small{color:#8bf3db;text-shadow:0 2px #111}
+footer{height:35%;width:78%;display:grid;gap:1.41cqw;align-content:center}
+footer button{width:100%}
+footer div{display:flex;gap:1.41cqw}
+footer div button,nav button,.paused button:last-child,.end button:last-child{background:#344659;color:#fff6d9;box-shadow:inset 0 0.47cqw #596d80,inset 0 -0.47cqw #1d2b3d,0 0.47cqw #090e19;font-size:1.88cqw;padding:1.41cqw}
+footer .confirm,nav button[aria-pressed=true]{background:#226261;box-shadow:inset 0 0.47cqw #398c84,inset 0 -0.47cqw #153537;border-color:#7af1d5}
+footer p{letter-spacing:0.47cqw;color:#ffe5a7}
+nav{display:flex;overflow:auto;touch-action:pan-x}
+nav button{min-width:34%;touch-action:pan-x}
+.guide article{width:76%;line-height:1.65}
+.home footer{gap:0.94cqw}.home footer div{gap:0.7cqw}.home footer div button{padding:1.65cqw 0;font-size:1.72cqw}
+

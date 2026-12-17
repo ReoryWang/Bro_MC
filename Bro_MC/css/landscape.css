@@ -1,0 +1,73 @@
+body{background:#060d15}
+main{overflow:hidden;box-shadow:0 0 8vw #000}
+section{gap:1.65cqw;text-align:center}
+section:not([hidden]){animation:reveal .19s ease-out}
+@keyframes reveal{from{opacity:.35;transform:translateY(.7cqw)}}
+button{width:38%;padding:1.35cqw;font-size:2.15cqw;transition:filter .12s}
+button:focus-visible{outline:.3cqw solid #8fffe4}
+@media(hover:hover){button:hover{filter:brightness(1.16)}}
+header{padding:0}
+.home,.choose,.shelter{background:linear-gradient(0deg,#030816aa,transparent 28%);padding:0;gap:0}
+.home header,.choose header{position:absolute;top:4%;width:40%;padding:0}
+.home h1 img{width:100%;filter:drop-shadow(0 .8cqw #02071188)}
+.home footer,.choose footer{position:absolute;top:60%;width:47%;height:auto;gap:1.4cqw}
+.home footer p{display:none}
+.home footer .launch{display:grid;grid-template-columns:1.6fr 1fr;gap:1cqw}
+.home footer .launch button{font-size:2.4cqw;padding:1.45cqw 0}
+.home footer div{gap:.75cqw}
+.home footer div button,footer div button,nav button{font-size:1.8cqw;padding:1.25cqw 0}
+.home small{font-size:1.6cqw;letter-spacing:.14cqw;text-shadow:0 2px #081522}
+.choose article{font-size:2cqw;color:#ffe1a3;background:#071223cf;padding:.55cqw}
+.choose nav button{width:100%}
+.guide article{width:78%;text-align:left;font-size:1.92cqw;line-height:1.55}
+.guide,.paused,.end,.shop,.saves,.facility{background:radial-gradient(ellipse,#152837f7,#050b14ed)}
+.shop button{width:54%;padding:1cqw}
+.shop .item{text-align:left;font-size:1.95cqw}
+.shop .item b{float:right}
+.shelter header,.shelter footer{display:contents}
+.shelter h2,.shelter header p,.shelter footer p{position:absolute;top:2%;font-size:1.8cqw;background:#0b1425de;padding:.72cqw 1.4cqw;border:.22cqw solid #8a5c3d}
+.shelter h2{left:2%;color:#ffdf9b}
+.shelter header p{right:2%}
+.shelter footer p{left:50%;transform:translateX(-50%);white-space:nowrap}
+.shelter footer div{position:absolute;bottom:3%;width:100%;justify-content:space-between;padding:0 2%}
+.shelter footer button{width:16%}
+.shelter .fixture{width:16%;top:35%;height:30%}
+.shelter .chest{left:11.27%}.shelter .bench{right:11.27%}
+.fixture span,.shelter .rug{font-size:1.85cqw;padding:.95cqw 2cqw;white-space:nowrap}
+.shelter .rug{width:21%;left:39.5%;top:auto;bottom:3%;z-index:1}
+.saves div,.saves p,.saves article{width:68%}
+.saves div button{flex:1}
+.rack{width:50%;padding:.9cqw}
+.rack i{border-width:.32cqw}
+.facility{gap:1.1cqw}
+.facility h2{font-size:2.8cqw}
+.facility button{padding:1cqw}
+.prep{padding:0 4% 0 59%;gap:2.4cqw;background:linear-gradient(100deg,#070e1bef,#122837fa)}
+.prep .bag{position:absolute;left:3%;width:53%;top:5.5%;box-shadow:0 1cqw 3cqw #040912}
+.prep p{font-size:2cqw;line-height:1.8}
+.prep #tip{min-height:6cqw;color:#ffdc8d;border-top:.2cqw solid #36515a;padding-top:1.5cqw}
+.prep .actions{width:100%;gap:1cqw}
+.prep .actions button{flex:1;padding:1.6cqw 0;font-size:2cqw}
+.prep .actions button:only-child{background:#ffd36a;color:#382524;box-shadow:inset 0 .5cqw #fff2ad,inset 0 -.6cqw #c58039}
+#pause,#backpack,#settle{position:absolute;top:1%;height:4.8cqw;padding:0;font-size:1.95cqw;border-width:.32cqw}
+#pause{right:1%;width:5.6%}
+#backpack,#settle{right:7.2%;width:10%;background:#24585d;color:#defff6;box-shadow:inset 0 .4cqw #49898a,inset 0 -.45cqw #123638}
+#settle{width:15%}
+#weapons{bottom:1%;right:1%;gap:.6cqw}
+#weapons button{padding:.45cqw .7cqw;font-size:1.6cqw}
+#weapons img{width:2.9cqw}
+@media(orientation:portrait){
+ body:after{content:"请横屏游玩";position:fixed;bottom:10%;color:#8ff3dc;letter-spacing:.2em}
+}
+.stats{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:.65cqw;font-size:1.9cqw}
+.stats span{display:flex;align-items:center;justify-content:space-between;padding:1.2cqw;background:#0b1723;border-bottom:.28cqw solid #334b59;color:#b9cfd7}
+.stats b{color:#ffdc8d}
+.stats span:last-child b{color:#7cf3c7}
+.relics{display:flex;gap:.5cqw;justify-content:center;flex-wrap:wrap}
+.relics button{position:relative;width:4.4cqw;height:4.4cqw;padding:.28cqw;overflow:hidden;background:#172336;border:.22cqw solid #80b7af;box-shadow:none}
+.relics img{width:100%;height:100%;image-rendering:pixelated}
+.relics .book{border-color:#cf96ff}
+.book:after{content:"";position:absolute;inset:-50%;background:linear-gradient(110deg,transparent 40%,#e6beffbb 50%,transparent 60%);animation:glint 1.8s infinite}
+@keyframes glint{from{transform:translateX(-75%)}to{transform:translateX(75%)}}
+.prep:has(.relics){gap:1.2cqw}
+.prep:has(.relics) #tip{font-size:1.8cqw;min-height:8cqw}

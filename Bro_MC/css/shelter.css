@@ -1,0 +1,24 @@
+.shelter{justify-content:space-between;text-align:center;background:linear-gradient(#080d19ec,transparent 24%,transparent 68%,#080d19 88%)}
+.shelter header{padding-top:6%}
+.shelter footer{height:25%;width:89%}
+.shelter footer p{letter-spacing:0;font-size:1.79cqw}
+.shelter small{letter-spacing:0.09cqw}
+.fixture,.rug{position:absolute;box-shadow:none;background:transparent;border:none;padding:0}
+.fixture{top:36%;width:29%;height:22%;display:flex;align-items:end;justify-content:center}
+.chest{left:3.5%}.bench{right:3.5%}
+.fixture span,.rug{background:#101422ed;border:0.33cqw solid #be9358;color:#ffebba;padding:0.61cqw 1.88cqw;font-size:1.88cqw}
+.rug{top:65%;font-size:1.6cqw;border-color:#e1c795}
+.stone,.home .base{background:#226261;color:#fff6d9;box-shadow:inset 0 0.47cqw #398c84,inset 0 -0.47cqw #153537,0 0.47cqw #090e19}
+.home footer .launch button{font-size:2.11cqw;padding:1.88cqw 0}
+.home footer .launch button:first-child{background:#ffd36a;color:#382524;box-shadow:inset 0 0.47cqw #fff2ad,inset 0 -0.66cqw #c58039}
+.saves,.facility{background:#080f1beb}
+.saves article,.saves p,.saves div{width:82%;font-size:1.79cqw;line-height:1.75}
+.saves article{color:#a6ecde}
+.saves div{display:flex;gap:0.94cqw}
+.saves button{font-size:1.88cqw;padding:1.41cqw}
+.rack{width:96%;background:#c6c6c6;padding:1.41cqw;border:0.47cqw solid;border-color:white #575757 #575757 white;box-shadow:0 0 0 0.47cqw #111}
+.rack div{display:grid;grid-template-columns:repeat(9,1fr)}
+.rack i{display:block;aspect-ratio:1;background:#888;border:0.38cqw solid;border-color:#383838 white white #383838}
+.craft{display:flex;align-items:center;justify-content:space-evenly}
+.craft div{width:51%;grid-template-columns:repeat(3,1fr)}
+.craft>i{width:17%}.craft b{color:#888;font-size:4.7cqw}

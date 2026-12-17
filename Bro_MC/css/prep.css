@@ -1,0 +1,29 @@
+.prep{gap:1.41cqw;background:#08131bed}
+.prep h2{letter-spacing:0.47cqw}
+.bag{position:relative;width:98%;aspect-ratio:176/166;background:url("../texture/GUI/物品栏.png") center/100% 100%;image-rendering:pixelated}
+.bag img{position:absolute;pointer-events:none;object-fit:contain}
+.bag .portrait{left:14.77%;top:4.82%;width:27.84%;height:auto;pointer-events:none}
+.cell.equipped{left:3.9773%;top:84.9398%;box-shadow:inset 0 0 0 0.31cqw #ffda73}
+.cell{position:absolute;width:10.2273%;height:10.8434%;padding:0;background:none;border:0;box-shadow:none;display:grid;place-items:center}
+.cell:active{transform:none}
+.cell.selected,.cell.target{background:#99fdeb45;outline:0.28cqw solid #a6ffeb;outline-offset:-0.35cqw}
+.stack{position:relative;display:block;width:78%;height:78%;pointer-events:none}
+.currency{width:1.2em;height:1.2em;vertical-align:middle;image-rendering:pixelated}
+.stack b{position:absolute;right:-10%;bottom:-12%;font:bold 1.69cqw monospace;color:white;text-shadow:1px 2px #111}
+.stack.drag{position:fixed;z-index:5;transform:translate(-50%,-60%);opacity:.9}
+.prep p{font-size:1.69cqw;color:#daebe9}
+.prep .actions{display:flex;gap:1.41cqw;width:94%}
+.prep .actions button{padding:1.41cqw 0;font-size:2.11cqw}
+.prep .actions button:first-child{width:48%;background:#344659;color:white;box-shadow:inset 0 0.47cqw #596d80,inset 0 -0.47cqw #1d2b3d}
+
+.stack.material:before{display:none}
+.stack.material img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.rack i{display:grid;place-items:center;min-width:0}
+.rack .material{width:92%;height:92%}
+.rack .material b{font-size:1.41cqw}
+#weapons{position:absolute;right:3%;bottom:4%;display:flex;gap:0.7cqw}
+#weapons[hidden]{display:none}
+#weapons button{width:auto;min-width:7.05cqw;padding:0.7cqw 0.94cqw;background:#101926e8;color:white;border:0.28cqw solid #74818a;box-shadow:none;font-size:1.41cqw}
+#weapons img{display:block;margin:auto;width:3.29cqw;image-rendering:pixelated}
+#weapons button[aria-pressed=true]{border-color:#ffd46d;color:#ffd46d;background:#473321ed}
+.cell.equipped.secondary{left:14.2045%;box-shadow:inset 0 0 0 0.31cqw #70dcff}

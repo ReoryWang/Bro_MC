@@ -2,18 +2,35 @@ const merchantSpot={x:384,y:227}
 const traderImage=new Image()
 traderImage.src='texture/npc/流浪商人正面.svg'
 
+// The 16 x 25 sprite uses four source pixels per cell and two on screen.
+function drawTraderIdle(x,feet,now){
+ const top=feet-50
+ const breath=Math.round(Math.sin(now/530))
+ const nod=now%5400
+ const head=top+breath+(nod<520?Math.round(2*Math.sin(Math.PI*nod/520)):0)
+ // Anchor the boots and hem. Let the collar and sleeves overlap the robe.
+ const slice=(row,count,y)=>g.drawImage(traderImage,0,row*4,64,count*4,x-16,y,32,count*2)
+ slice(16,9,top+32)
+ slice(16,1,top+31)
+ slice(10,6,top+20+breath)
+ slice(0,11,head)
+ if((now+940)%3700<140){
+  for(const offset of [-8,4])rect(x+offset,head+14,4,2,'#693728')
+ }
+}
+
 function drawMerchant(now){
  const {x,y}=merchantSpot
  g.save()
  g.imageSmoothingEnabled=false
  glow(x,y,79,'#64efbf44')
  rect(x-16,y+19,32,6,'#14202aaa')
- if(traderImage.naturalWidth)g.drawImage(traderImage,x-16,y-38,32,60)
- const top=y-68+Math.round(2*Math.sin(now/450))
+ if(traderImage.naturalWidth)drawTraderIdle(x,y+22,now)
+ const top=y-60+Math.round(2*Math.sin(now/450))
  rect(x-53,top,106,23,'#0f1929ee')
  gem(x-39,top+11)
  label('流浪商人',x-25,top+17,15,'#b6ffdc')
- if(room.greeted)label('E / 点击商人',x-44,y+63,14,'#fff4bd')
+ if(room.greeted)label('E / 点击商人',x-44,y+45,14,'#fff4bd')
  g.restore()
 }
 
